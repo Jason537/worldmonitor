@@ -2,122 +2,131 @@
  * Analytics facade.
  *
  * PostHog has been removed from the application.
- * Vercel Analytics remains initialized in src/main.ts.
- * Event-level helpers are kept as no-ops to preserve existing call sites.
+ * Vercel Analytics is initialized in src/main.ts and used for event tracking.
  */
 
+import { track } from '@vercel/analytics';
+
 export async function initAnalytics(): Promise<void> {
-  // Intentionally no-op.
+  // Vercel Analytics is initialized via inject() in src/main.ts
+  // This function is kept for backwards compatibility but is a no-op
 }
 
-export function trackEvent(_name: string, _props?: Record<string, unknown>): void {
-  // Intentionally no-op.
+export function trackEvent(name: string, props?: Record<string, unknown>): void {
+  try {
+    // Send custom event to Vercel Analytics
+    track(name, props as Record<string, string | number | boolean | null | undefined>);
+  } catch (error) {
+    // Silently fail to avoid disrupting the user experience
+    console.debug('[Analytics] Failed to track event:', name, error);
+  }
 }
 
-export function trackEventBeforeUnload(_name: string, _props?: Record<string, unknown>): void {
-  // Intentionally no-op.
+export function trackEventBeforeUnload(name: string, props?: Record<string, unknown>): void {
+  // sendBeacon would be ideal here but Vercel Analytics handles this internally
+  trackEvent(name, props);
 }
 
-export function trackPanelView(_panelId: string): void {
-  // Intentionally no-op.
+export function trackPanelView(panelId: string): void {
+  trackEvent('panel_view', { panel_id: panelId });
 }
 
 export function trackApiKeysSnapshot(): void {
-  // Intentionally no-op.
+  trackEvent('api_keys_snapshot');
 }
 
-export function trackLLMUsage(_provider: string, _model: string, _cached: boolean): void {
-  // Intentionally no-op.
+export function trackLLMUsage(provider: string, model: string, cached: boolean): void {
+  trackEvent('llm_usage', { provider, model, cached });
 }
 
-export function trackLLMFailure(_lastProvider: string): void {
-  // Intentionally no-op.
+export function trackLLMFailure(lastProvider: string): void {
+  trackEvent('llm_failure', { last_provider: lastProvider });
 }
 
-export function trackPanelResized(_panelId: string, _newSpan: number): void {
-  // Intentionally no-op.
+export function trackPanelResized(panelId: string, newSpan: number): void {
+  trackEvent('panel_resized', { panel_id: panelId, new_span: newSpan });
 }
 
-export function trackVariantSwitch(_from: string, _to: string): void {
-  // Intentionally no-op.
+export function trackVariantSwitch(from: string, to: string): void {
+  trackEvent('variant_switch', { from, to });
 }
 
-export function trackMapLayerToggle(_layerId: string, _enabled: boolean, _source: 'user' | 'programmatic'): void {
-  // Intentionally no-op.
+export function trackMapLayerToggle(layerId: string, enabled: boolean, source: 'user' | 'programmatic'): void {
+  trackEvent('map_layer_toggle', { layer_id: layerId, enabled, source });
 }
 
-export function trackCountryBriefOpened(_countryCode: string): void {
-  // Intentionally no-op.
+export function trackCountryBriefOpened(countryCode: string): void {
+  trackEvent('country_brief_opened', { country_code: countryCode });
 }
 
-export function trackThemeChanged(_theme: string): void {
-  // Intentionally no-op.
+export function trackThemeChanged(theme: string): void {
+  trackEvent('theme_changed', { theme });
 }
 
-export function trackLanguageChange(_language: string): void {
-  // Intentionally no-op.
+export function trackLanguageChange(language: string): void {
+  trackEvent('language_change', { language });
 }
 
-export function trackFeatureToggle(_featureId: string, _enabled: boolean): void {
-  // Intentionally no-op.
+export function trackFeatureToggle(featureId: string, enabled: boolean): void {
+  trackEvent('feature_toggle', { feature_id: featureId, enabled });
 }
 
-export function trackSearchUsed(_queryLength: number, _resultCount: number): void {
-  // Intentionally no-op.
+export function trackSearchUsed(queryLength: number, resultCount: number): void {
+  trackEvent('search_used', { query_length: queryLength, result_count: resultCount });
 }
 
-export function trackMapViewChange(_view: string): void {
-  // Intentionally no-op.
+export function trackMapViewChange(view: string): void {
+  trackEvent('map_view_change', { view });
 }
 
-export function trackCountrySelected(_code: string, _name: string, _source: string): void {
-  // Intentionally no-op.
+export function trackCountrySelected(code: string, name: string, source: string): void {
+  trackEvent('country_selected', { code, name, source });
 }
 
-export function trackSearchResultSelected(_resultType: string): void {
-  // Intentionally no-op.
+export function trackSearchResultSelected(resultType: string): void {
+  trackEvent('search_result_selected', { result_type: resultType });
 }
 
-export function trackPanelToggled(_panelId: string, _enabled: boolean): void {
-  // Intentionally no-op.
+export function trackPanelToggled(panelId: string, enabled: boolean): void {
+  trackEvent('panel_toggled', { panel_id: panelId, enabled });
 }
 
-export function trackFindingClicked(_id: string, _source: string, _type: string, _priority: string): void {
-  // Intentionally no-op.
+export function trackFindingClicked(id: string, source: string, type: string, priority: string): void {
+  trackEvent('finding_clicked', { id, source, type, priority });
 }
 
-export function trackUpdateShown(_current: string, _remote: string): void {
-  // Intentionally no-op.
+export function trackUpdateShown(current: string, remote: string): void {
+  trackEvent('update_shown', { current, remote });
 }
 
-export function trackUpdateClicked(_version: string): void {
-  // Intentionally no-op.
+export function trackUpdateClicked(version: string): void {
+  trackEvent('update_clicked', { version });
 }
 
-export function trackUpdateDismissed(_version: string): void {
-  // Intentionally no-op.
+export function trackUpdateDismissed(version: string): void {
+  trackEvent('update_dismissed', { version });
 }
 
-export function trackCriticalBannerAction(_action: string, _theaterId: string): void {
-  // Intentionally no-op.
+export function trackCriticalBannerAction(action: string, theaterId: string): void {
+  trackEvent('critical_banner_action', { action, theater_id: theaterId });
 }
 
-export function trackDownloadClicked(_platform: string): void {
-  // Intentionally no-op.
+export function trackDownloadClicked(platform: string): void {
+  trackEvent('download_clicked', { platform });
 }
 
 export function trackDownloadBannerDismissed(): void {
-  // Intentionally no-op.
+  trackEvent('download_banner_dismissed');
 }
 
-export function trackWebcamSelected(_webcamId: string, _city: string, _viewMode: string): void {
-  // Intentionally no-op.
+export function trackWebcamSelected(webcamId: string, city: string, viewMode: string): void {
+  trackEvent('webcam_selected', { webcam_id: webcamId, city, view_mode: viewMode });
 }
 
-export function trackWebcamRegionFiltered(_region: string): void {
-  // Intentionally no-op.
+export function trackWebcamRegionFiltered(region: string): void {
+  trackEvent('webcam_region_filtered', { region });
 }
 
-export function trackDeeplinkOpened(_type: string, _target: string): void {
-  // Intentionally no-op.
+export function trackDeeplinkOpened(type: string, target: string): void {
+  trackEvent('deeplink_opened', { type, target });
 }
